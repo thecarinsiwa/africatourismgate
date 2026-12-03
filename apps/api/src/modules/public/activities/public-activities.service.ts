@@ -378,11 +378,25 @@ export class PublicActivitiesService {
       results.push(result);
     }
 
-    results.sort((a, b) => a.priceCents - b.priceCents);
+    const search = query.search?.trim().toLowerCase();
+    const filtered = search
+      ? results.filter((row) => {
+          const haystack = [
+            row.title,
+            row.destination,
+            row.providerName,
+          ]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(search);
+        })
+      : results;
 
-    const total = results.length;
+    filtered.sort((a, b) => a.priceCents - b.priceCents);
+
+    const total = filtered.length;
     const offset = (page - 1) * limit;
-    const data = results.slice(offset, offset + limit);
+    const data = filtered.slice(offset, offset + limit);
 
     return {
       data,

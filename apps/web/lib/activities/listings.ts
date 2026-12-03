@@ -1,6 +1,7 @@
 import type { ActivityBrowseQuery, ActivityDetailQuery, ActivitySearchQuery } from './types';
 
 export type ActivitiesSearchParams = {
+  search?: string;
   destination?: string;
   date?: string;
   participants?: string;
@@ -36,6 +37,7 @@ export function normalizeActivitiesSearchParams(
     readSearchParam(raw.to);
 
   return {
+    search: readSearchParam(raw.search)?.trim() || undefined,
     destination: destination?.trim() || undefined,
     date,
     participants,
@@ -95,6 +97,7 @@ export function formatDurationMinutes(
 
 export function buildActivitiesSearchQuery(params: ActivitiesSearchParams): string {
   const qs = new URLSearchParams();
+  if (params.search) qs.set('search', params.search);
   if (params.destination) qs.set('destination', params.destination);
   if (params.date) qs.set('date', params.date);
   if (params.participants) qs.set('participants', params.participants);
@@ -108,7 +111,7 @@ export function buildActivityDetailHref(
   hash?: string,
 ): string {
   const qs = new URLSearchParams();
-  // Destination belongs on the listing search URL only - not on activity detail.
+  // Destination/search belong on the listing search URL only - not on activity detail.
   if (params.date) qs.set('date', params.date);
   if (params.participants) qs.set('participants', params.participants);
   if (params.scheduleId) qs.set('scheduleId', params.scheduleId);
@@ -119,7 +122,9 @@ export function buildActivityDetailHref(
 
 export function toActivityBrowseQuery(params: ActivitiesSearchParams): ActivityBrowseQuery {
   const destination = params.destination?.trim();
+  const search = params.search?.trim();
   return {
+    search: search || undefined,
     destination: destination || undefined,
     participants: parseParticipantsParam(params.participants),
     limit: 50,
