@@ -86,10 +86,11 @@ function buildContentSecurityPolicy() {
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     // https: covers Wikimedia / remote CMS assets; http: covers local API uploads in dev.
     "img-src 'self' data: blob: https: http:",
-    "font-src 'self' data:",
+    // next/font self-hosts; fonts.gstatic.com covers Google Fonts CDN (and tooling that loads them).
+    "font-src 'self' data: https://fonts.gstatic.com",
     `connect-src ${[...connectSrc].join(' ')}`,
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
