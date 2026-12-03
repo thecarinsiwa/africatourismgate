@@ -21,6 +21,7 @@ import { formatDisplayDate } from '../../lib/hotels/dates';
 import { isUuidV4 } from '../../lib/ids';
 import { useLocale } from 'next-intl';
 import { useNamespaceLabels } from '../../lib/i18n/use-namespace-labels';
+import { navigateToBookingCart } from '../../lib/bookings/navigate-to-cart';
 import { buildReservationQuery, isActivityScheduleOfferBookable } from '../../lib/reservations/flow';
 import { HomeFooter } from '../home/home-footer';
 import { HomeHeader } from '../home/home-header';
@@ -199,7 +200,7 @@ export function ActivityDetailPageContent({
       date: initialSearch.date,
       participants,
     });
-    router.push(`/booking/cart?${query}`);
+    navigateToBookingCart(`/booking/cart?${query}`, router);
   }
 
   const sidebarProps = detail

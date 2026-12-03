@@ -14,6 +14,16 @@ export class ActivityBrowseQueryDto extends PaginationQueryDto {
   @MaxLength(180)
   destination?: string;
 
+  @ApiPropertyOptional({
+    example: 'gorilla trek',
+    description: 'Free-text search on title, description, destination or provider',
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(180)
+  search?: string;
+
   @ApiPropertyOptional({ default: 1, minimum: 1 })
   @IsOptional()
   @Type(() => Number)

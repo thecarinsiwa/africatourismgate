@@ -112,14 +112,17 @@ test('activité Gombe City Tour: créneau complet grisé, panier -> recap -> dem
   await expect(availableChip).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByText(/cr[ée]neau s[ée]lectionn[ée]|selected slot|horario seleccionado/i)).toBeVisible();
 
+  const reserveCtaName =
+    /demander une r[ée]servation|request a booking|solicitar una reserva|^r[ée]server$|^book now$|^reservar$/i;
+  const sidebar = page.getByRole('complementary');
+  // Desktop CTA is a native <a href> when a slot is selected (mobile-safe nav).
+  const reserveCta = sidebar
+    .getByRole('link', { name: reserveCtaName })
+    .or(sidebar.getByRole('button', { name: reserveCtaName }));
+
   await Promise.all([
     page.waitForURL(/\/booking\/cart\?.*kind=activity_schedule/, { timeout: 15_000 }),
-    page
-      .getByRole('complementary')
-      .getByRole('button', {
-        name: /demander une r[ée]servation|request a booking|solicitar una reserva|^r[ée]server$|^book now$|^reservar$/i,
-      })
-      .click(),
+    reserveCta.click(),
   ]);
 
   // Cart content depends on public API; under load skip and go straight to recap.

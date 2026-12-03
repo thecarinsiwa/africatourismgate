@@ -92,7 +92,7 @@ export function BookingSidebarMobileDrawer({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="presentation">
+    <div className="fixed inset-0 z-[70] lg:hidden" role="presentation">
       <button
         type="button"
         tabIndex={-1}
@@ -307,19 +307,37 @@ export function BookingSidebarSummary({ children }: BookingSidebarSummaryProps) 
   return <p className="text-sm text-atg-muted">{children}</p>;
 }
 
+const bookingCtaClassName =
+  'inline-flex w-full min-h-[48px] items-center justify-center rounded-lg bg-primary px-6 py-3 text-center text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation';
+
 type BookingSidebarCtaProps = {
   label: string;
   disabled?: boolean;
-  onClick: () => void;
+  /** Prefer a real href on mobile — App Router soft nav is flaky on some phones. */
+  href?: string;
+  onClick?: () => void;
 };
 
-export function BookingSidebarCta({ label, disabled = false, onClick }: BookingSidebarCtaProps) {
+export function BookingSidebarCta({
+  label,
+  disabled = false,
+  href,
+  onClick,
+}: BookingSidebarCtaProps) {
+  if (href && !disabled) {
+    return (
+      <a href={href} className={bookingCtaClassName} onClick={onClick}>
+        {label}
+      </a>
+    );
+  }
+
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="w-full min-h-[48px] rounded-lg bg-primary px-6 py-3 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+      className={bookingCtaClassName}
     >
       {label}
     </button>
@@ -354,10 +372,15 @@ type BookingSidebarMobileBarProps = {
   secondaryLine?: string;
   ctaLabel: string;
   ctaDisabled?: boolean;
-  onCtaClick: () => void;
+  /** Native anchor when set — more reliable than router.push on older mobile browsers. */
+  ctaHref?: string;
+  onCtaClick?: () => void;
   configureLabel?: string;
   onConfigureClick?: () => void;
 };
+
+const mobileBarCtaClassName =
+  'inline-flex min-h-[48px] min-w-0 flex-1 items-center justify-center rounded-lg bg-primary px-3 py-2.5 text-center text-xs font-bold uppercase leading-snug tracking-wide text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation sm:px-5 sm:text-sm';
 
 /** M1 - barre basse fixe mobile avec CTA ≥ 48px. */
 export function BookingSidebarMobileBar({
@@ -367,6 +390,7 @@ export function BookingSidebarMobileBar({
   secondaryLine,
   ctaLabel,
   ctaDisabled = false,
+  ctaHref,
   onCtaClick,
   configureLabel,
   onConfigureClick,
@@ -376,7 +400,7 @@ export function BookingSidebarMobileBar({
   return (
     <div
       id="mobile-reserve"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-atg-border bg-atg-elevated p-3 shadow-[0_-4px_20px_rgba(0,0,0,0.12)] dark:border-atg-border dark:bg-[#121f1a] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.45)] sm:p-4 lg:hidden pb-safe"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t border-atg-border bg-atg-elevated p-3 shadow-[0_-4px_20px_rgba(0,0,0,0.12)] dark:border-atg-border dark:bg-[#121f1a] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.45)] sm:p-4 lg:hidden pb-safe"
     >
       <div className="mx-auto flex max-w-lg min-w-0 flex-col gap-3">
         <div className="min-w-0">
@@ -403,19 +427,25 @@ export function BookingSidebarMobileBar({
             <button
               type="button"
               onClick={onConfigureClick}
-              className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-lg border border-atg-border px-3 py-2 text-sm font-semibold text-atg-fg transition-colors hover:border-primary dark:border-white/25 dark:text-white dark:hover:border-primary sm:px-4"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-lg border border-atg-border px-3 py-2 text-sm font-semibold text-atg-fg transition-colors hover:border-primary touch-manipulation dark:border-white/25 dark:text-white dark:hover:border-primary sm:px-4"
             >
               {configureLabel}
             </button>
           ) : null}
-          <button
-            type="button"
-            disabled={ctaDisabled}
-            onClick={onCtaClick}
-            className="min-h-[48px] min-w-0 flex-1 rounded-lg bg-primary px-3 py-2.5 text-center text-xs font-bold uppercase leading-snug tracking-wide text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-sm"
-          >
-            {ctaLabel}
-          </button>
+          {ctaHref && !ctaDisabled ? (
+            <a href={ctaHref} className={mobileBarCtaClassName} onClick={onCtaClick}>
+              {ctaLabel}
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled={ctaDisabled}
+              onClick={onCtaClick}
+              className={mobileBarCtaClassName}
+            >
+              {ctaLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>

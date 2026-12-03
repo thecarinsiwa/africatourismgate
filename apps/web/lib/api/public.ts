@@ -395,6 +395,7 @@ export async function browseActivities(
 ): Promise<PaginatedResponse<ActivitySearchResult>> {
   const qs = new URLSearchParams();
   if (params.destination) qs.set('destination', params.destination);
+  if (params.search) qs.set('search', params.search);
   if (params.participants !== undefined) qs.set('participants', String(params.participants));
   if (params.page !== undefined) qs.set('page', String(params.page));
   if (params.limit !== undefined) qs.set('limit', String(params.limit));

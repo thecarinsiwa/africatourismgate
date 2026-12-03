@@ -677,6 +677,9 @@ export type Translations = {
     destinationsLoadError: string;
     retry: string;
     modifySearch: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    searchSubmit: string;
     destination: string;
     date: string;
     participants: string;

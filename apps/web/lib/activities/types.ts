@@ -11,6 +11,7 @@ export interface ActivitySearchQuery {
 
 export interface ActivityBrowseQuery {
   destination?: string;
+  search?: string;
   participants?: number;
   page?: number;
   limit?: number;

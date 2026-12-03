@@ -73,8 +73,10 @@ export function ActivitiesPageContent({ initialSearch }: ActivitiesPageContentPr
     }
   }, [initialSearch, hasDateSearch]);
 
-  const displayDestination =
-    initialSearch.destination?.trim() || a.anyDestination;
+  const displayFocus =
+    initialSearch.search?.trim() ||
+    initialSearch.destination?.trim() ||
+    a.anyDestination;
 
   useEffect(() => {
     let cancelled = false;
@@ -82,9 +84,12 @@ export function ActivitiesPageContent({ initialSearch }: ActivitiesPageContentPr
     setLoading(true);
     setError(false);
 
-    const request = hasDateSearch && searchQuery
-      ? searchActivities(searchQuery)
-      : browseActivities(browseQuery);
+    // Date-based availability search stays available for home deep-links;
+    // the listing form itself uses free-text browse via `search`.
+    const request =
+      !initialSearch.search && hasDateSearch && searchQuery
+        ? searchActivities(searchQuery)
+        : browseActivities(browseQuery);
 
     void request
       .then((response) => {
@@ -103,7 +108,7 @@ export function ActivitiesPageContent({ initialSearch }: ActivitiesPageContentPr
     return () => {
       cancelled = true;
     };
-  }, [browseQuery, searchQuery, hasDateSearch, fetchId]);
+  }, [browseQuery, searchQuery, hasDateSearch, initialSearch.search, fetchId]);
 
   const listings = useMemo(() => {
     const items = [...results];
@@ -148,12 +153,14 @@ export function ActivitiesPageContent({ initialSearch }: ActivitiesPageContentPr
     [a.viewGrid, a.viewList, a.viewTable],
   );
 
-  const searchSummary = [
-    initialSearch.destination && `${a.destination}: ${initialSearch.destination}`,
-    initialSearch.date && `${a.date}: ${formatDisplayDate(initialSearch.date, locale)}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const searchSummary = initialSearch.search
+    ? `${a.searchLabel}: ${initialSearch.search}`
+    : [
+        initialSearch.destination && `${a.destination}: ${initialSearch.destination}`,
+        initialSearch.date && `${a.date}: ${formatDisplayDate(initialSearch.date, locale)}`,
+      ]
+        .filter(Boolean)
+        .join(' · ') || a.browseHint;
 
   const listCards = pageItems.map((activity) => (
     <ActivityCard
@@ -210,7 +217,7 @@ export function ActivitiesPageContent({ initialSearch }: ActivitiesPageContentPr
           </p>
 
           <p className="mt-6 rounded-lg bg-white/10 px-4 py-2 text-sm text-white/90 backdrop-blur-sm">
-            {searchSummary || a.browseHint}
+            {searchSummary}
           </p>
 
           <ActivitiesSearchForm initialValues={initialSearch} />
@@ -221,7 +228,7 @@ export function ActivitiesPageContent({ initialSearch }: ActivitiesPageContentPr
         resultsLine={
           <>
             {a.resultsFor}{' '}
-            <strong className="text-atg-fg">{displayDestination}</strong>
+            <strong className="text-atg-fg">{displayFocus}</strong>
           </>
         }
         countLine={

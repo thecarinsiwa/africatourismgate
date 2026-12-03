@@ -9,8 +9,9 @@ import { shouldShowActivityBookingRequestForm } from '../../lib/activities/booki
 import type { ActivityDetail, ActivityScheduleOffer } from '../../lib/activities/types';
 import { formatDisplayDate } from '../../lib/hotels/dates';
 import type { Translations } from '../../lib/i18n/message-types';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useBookingCtaLabel } from '../../lib/bookings/use-booking-cta';
+import { buildReservationQuery } from '../../lib/reservations/flow';
 import { useTranslations } from 'next-intl';
 import {
   BookingSidebarBody,
@@ -40,6 +41,22 @@ type ActivityBookingSidebarProps = {
   locale?: string;
 };
 
+function buildActivityCartHref(
+  detail: ActivityDetail,
+  selectedSchedule: ActivityScheduleOffer | null,
+  participants: number,
+): string | undefined {
+  if (!selectedSchedule || !detail.date) return undefined;
+  if (selectedSchedule.remainingPlaces < participants) return undefined;
+  return `/booking/cart?${buildReservationQuery({
+    kind: 'activity_schedule',
+    activityId: detail.id,
+    scheduleId: selectedSchedule.scheduleId,
+    date: detail.date,
+    participants,
+  })}`;
+}
+
 function ActivityBookingContent({
   detail,
   selectedSchedule,
@@ -54,6 +71,10 @@ function ActivityBookingContent({
   const showRequestForm = shouldShowActivityBookingRequestForm(detail, participants);
   const canReserve =
     selectedSchedule != null && selectedSchedule.remainingPlaces >= participants;
+  const cartHref = useMemo(
+    () => buildActivityCartHref(detail, selectedSchedule, participants),
+    [detail, selectedSchedule, participants],
+  );
 
   const participantsLabel =
     participants === 1
@@ -150,7 +171,12 @@ function ActivityBookingContent({
         </BookingSidebarHint>
       )}
 
-      <BookingSidebarCta label={ctaLabel} disabled={!canReserve} onClick={onReserve} />
+      <BookingSidebarCta
+        label={ctaLabel}
+        disabled={!canReserve}
+        href={cartHref}
+        onClick={cartHref ? undefined : onReserve}
+      />
       <BookingSidebarTrustHints items={trustHints} />
     </BookingSidebarBody>
   );
@@ -172,6 +198,13 @@ export function ActivityBookingMobileBar(props: ActivityBookingSidebarProps) {
   const showRequestForm = shouldShowActivityBookingRequestForm(detail, participants);
   const canReserve =
     selectedSchedule != null && selectedSchedule.remainingPlaces >= participants;
+  const cartHref = useMemo(
+    () =>
+      showRequestForm
+        ? undefined
+        : buildActivityCartHref(detail, selectedSchedule, participants),
+    [showRequestForm, detail, selectedSchedule, participants],
+  );
 
   useBookingDrawerOpenListener(() => setDrawerOpen(true));
 
@@ -200,7 +233,10 @@ export function ActivityBookingMobileBar(props: ActivityBookingSidebarProps) {
         }
         ctaLabel={showRequestForm ? t.bookingRequestSubmit : ctaLabel}
         ctaDisabled={showRequestForm ? false : !canReserve}
-        onCtaClick={showRequestForm ? () => setDrawerOpen(true) : onReserve}
+        ctaHref={cartHref}
+        onCtaClick={
+          showRequestForm ? () => setDrawerOpen(true) : cartHref ? undefined : onReserve
+        }
         configureLabel={tBooking('mobileConfigure')}
         onConfigureClick={() => setDrawerOpen(true)}
       />
